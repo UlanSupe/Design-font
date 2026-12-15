@@ -1,0 +1,13 @@
+{
+  "name": "design-forge",
+  "description": "Local marketplace for the Design Forge plugin",
+  "owner": { "name": "Design Forge" },
+  "plugins": [
+    {
+      "name": "design-forge",
+      "description": "Presentations, video presentations, distinctive frontend design and assets",
+      "version": "1.0.0",
+      "source": "./"
+    }
+  ]
+}

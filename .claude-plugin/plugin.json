@@ -1,0 +1,18 @@
+{
+  "name": "design-forge",
+  "displayName": "Design Forge",
+  "version": "1.0.0",
+  "description": "Presentations, narrated video presentations, distinctive frontend design and assets: story-first pitch decks, deck-to-video with TTS, Remotion/FFmpeg/Playwright pipelines, OKLCH + WCAG/APCA color tooling, anti-template UI process, SVG/OG/favicon recipes, game UI juice and CC0 asset search.",
+  "author": { "name": "Design Forge" },
+  "license": "MIT",
+  "keywords": ["design", "frontend", "presentation", "pitch-deck", "video", "remotion", "ffmpeg", "oklch", "apca", "assets", "cc0"],
+  "network": { "hosts": ["datasets-server.huggingface.co", "speech.platform.bing.com"] },
+  "userConfig": {
+    "tts_voice": {
+      "type": "string",
+      "title": "TTS voice",
+      "description": "edge-tts voice for video narration, e.g. ru-RU-SvetlanaNeural, ru-RU-DmitryNeural, en-US-AriaNeural (list: edge-tts --list-voices)",
+      "default": "ru-RU-SvetlanaNeural"
+    }
+  }
+}

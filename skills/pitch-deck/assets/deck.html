@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck title</title>
+<!--
+  Single-file HTML deck. Replace tokens + slides; keep the engine.
+  - Navigate: ← → Space PageUp PageDown Home End, click/tap halves. URL #3 opens slide 3.
+  - ?capture hides chrome (used by deck_to_video.py). Print / Save as PDF = one slide per page.
+  - Speaker notes: <aside class="notes"> inside a slide (narration for video, hidden on screen).
+-->
+<style>
+  :root {
+    /* Tokens: regenerate with  node scripts/color.mjs scale <hue> <chroma>  and pick per brief */
+    --bg: oklch(0.985 0.004 250);
+    --ink: oklch(0.24 0.02 250);
+    --muted: oklch(0.50 0.02 250);
+    --accent: oklch(0.56 0.17 250);
+    --accent-ink: oklch(0.98 0.01 250);
+    --font-display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --font-body: "Segoe UI", system-ui, sans-serif;
+    --w: 1920; --h: 1080;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  .deck { position: fixed; inset: 0; display: grid; place-items: center; }
+  .slide {
+    position: absolute; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px);
+    background: var(--bg); color: var(--ink); font: 400 36px/1.4 var(--font-body);
+    padding: 120px 140px; display: flex; flex-direction: column; justify-content: center; gap: 40px;
+    transform: scale(var(--scale, 1)); transform-origin: center;
+    opacity: 0; visibility: hidden; transition: opacity 240ms ease;
+  }
+  .slide.active { opacity: 1; visibility: visible; }
+  .slide h1 { font: 600 128px/1.02 var(--font-display); letter-spacing: -0.02em; max-width: 18ch; text-wrap: balance; }
+  .slide h2 { font: 600 80px/1.08 var(--font-display); letter-spacing: -0.01em; max-width: 20ch; text-wrap: balance; }
+  .slide p, .slide li { max-width: 46ch; text-wrap: pretty; }
+  .slide ul { padding-left: 1.1em; display: grid; gap: 18px; }
+  .slide .big { font: 700 240px/1 var(--font-display); color: var(--accent); }
+  .slide .muted { color: var(--muted); }
+  .slide.inverse { background: var(--accent); color: var(--accent-ink); }
+  .slide.inverse .muted { color: color-mix(in oklch, var(--accent-ink) 75%, var(--accent)); }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 64px; }
+  .notes { display: none; }
+  .progress { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--accent); transition: width 240ms ease; }
+  .capture .progress { display: none; }
+  @media (prefers-reduced-motion: reduce) { .slide, .progress { transition: none; } }
+  @media print {
+    @page { size: 1920px 1080px; margin: 0; }
+    html, body { overflow: visible; background: none; }
+    .deck { position: static; display: block; }
+    .slide { position: relative; opacity: 1; visibility: visible; transform: none; page-break-after: always; break-after: page; }
+    .progress { display: none; }
+  }
+</style>
+</head>
+<body>
+<main class="deck">
+
+  <section class="slide">
+    <h1>Одна фраза, которую должен запомнить зал</h1>
+    <p class="muted">Анна Петрова, Demo Day, 12 марта</p>
+    <aside class="notes">Закадровый текст слайда. Говорим как человеку, а не читаем слайд.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>Проблема, знакомая каждому в этой комнате</h2>
+    <ul>
+      <li>Конкретный факт с цифрой</li>
+      <li>Цена бездействия</li>
+    </ul>
+    <aside class="notes">Опишите боль через конкретного человека и ситуацию.</aside>
+  </section>
+
+  <section class="slide inverse">
+    <div class="big">3×</div>
+    <h2>быстрее, чем текущий способ</h2>
+    <aside class="notes">Один слайд — одна мысль. Цифра крупно, пояснение коротко.</aside>
+  </section>
+
+</main>
+<div class="progress"></div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const bar = document.querySelector('.progress');
+  if (new URLSearchParams(location.search).has('capture')) document.body.classList.add('capture');
+  let i = 0;
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    document.documentElement.style.setProperty('--scale', s);
+  }
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    bar.style.width = ((i + 1) / slides.length) * 100 + '%';
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) go(i + 1);
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) go(i - 1);
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+  });
+  addEventListener('click', (e) => go(e.clientX > innerWidth / 2 ? i + 1 : i - 1));
+  addEventListener('resize', fit);
+  addEventListener('hashchange', () => go(parseInt(location.hash.slice(1), 10) - 1 || 0));
+  fit();
+  go(parseInt(location.hash.slice(1), 10) - 1 || 0);
+</script>
+</body>
+</html>
